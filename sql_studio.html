@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SQLite SQL 스튜디오 — 2027 9급 교육행정직 CBT 문제은행</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --navy: #1e3a5f;
+      --navy-hover: #172e4d;
+      --accent: #0284c7;
+      --green: #059669;
+      --amber: #d97706;
+      --rose: #e11d48;
+      --code-bg: #0f172a;
+      --code-ink: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Pretendard", "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-badge {
+      background: #38bdf8;
+      color: #082f49;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: #bae6fd;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.14);
+      color: #e0f2fe;
+    }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 7px 13px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: background 0.15s, transform 0.08s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #0369a1; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-green:hover { background: #047857; }
+    .btn-light { background: #fff; color: var(--navy); border: 1px solid var(--border); }
+    .btn-light:hover { background: #f1f5f9; }
+    .btn-amber { background: #fbbf24; color: #0f172a; }
+    .btn-amber:hover { background: #f59e0b; }
+
+    .layout {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 16px;
+      padding: 16px;
+      max-width: 1600px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      overflow: hidden;
+    }
+    .panel-head {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .panel-head h2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .schema-list, .preset-list {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+    .schema-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .schema-item:hover {
+      border-color: var(--accent);
+      background: #f0f9ff;
+    }
+    .schema-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .schema-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .schema-tag.view { background: #ede9fe; color: #5b21b6; }
+    .schema-cols {
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.45;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      word-break: break-all;
+    }
+    .preset-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      cursor: pointer;
+      text-align: left;
+      background: #fff;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .preset-item:hover {
+      border-color: var(--accent);
+      background: #f0f9ff;
+    }
+    .preset-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .preset-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .cat-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #dbeafe;
+      color: #1d4ed8;
+      shrink: 0;
+    }
+    .cat-badge.수정, .cat-badge.복구 { background: #fef3c7; color: #b45309; }
+    .cat-badge.오답분석 { background: #ffe4e6; color: #be123c; }
+    .preset-desc {
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .main-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+    .editor-wrap {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    #sql-input {
+      width: 100%;
+      min-height: 148px;
+      resize: vertical;
+      background: var(--code-bg);
+      color: var(--code-ink);
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "D2Coding", monospace;
+      font-size: 13.5px;
+      line-height: 1.55;
+      outline: none;
+    }
+    #sql-input:focus { border-color: #38bdf8; box-shadow: 0 0 0 2px rgba(56,189,248,0.25); }
+    .editor-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .status-bar {
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+    }
+    .status-ok { background: #ecfdf5; color: #065f46; }
+    .status-err { background: #fff1f2; color: #9f1239; }
+    .status-idle { background: #f8fafc; color: var(--muted); }
+
+    .table-wrap {
+      overflow: auto;
+      max-height: 520px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    thead th {
+      position: sticky;
+      top: 0;
+      background: #f1f5f9;
+      color: var(--navy);
+      font-weight: 800;
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 2px solid #cbd5e1;
+      white-space: nowrap;
+      z-index: 2;
+    }
+    tbody td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+      max-width: 420px;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+    tbody tr:hover { background: #f8fafc; }
+    .row-num {
+      color: #94a3b8;
+      font-variant-numeric: tabular-nums;
+      width: 42px;
+      text-align: right;
+    }
+    .empty-msg {
+      padding: 36px 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 12px;
+      max-width: 440px;
+      width: 100%;
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(15,23,42,0.22);
+    }
+    .modal h3 { margin: 0 0 12px; font-size: 15px; color: var(--navy); }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: #334155; }
+    .field input, .field select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="brand-badge">SQLite 3</span>
+      <div>
+        <h1>공무원 CBT 문제은행 SQL 스튜디오</h1>
+        <p>무료 로컬 SQLite 데이터베이스 · 표준 SQL(SELECT / UPDATE / INSERT / DELETE / JOIN) 실시간 실행</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span id="db-health-pill" class="pill">DB 연결 확인 중...</span>
+      <a href="/" class="btn btn-amber">CBT 문제풀이로 돌아가기</a>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- 좌측 사이드바 -->
+    <aside class="sidebar">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>테이블 · 뷰 탐색기</h2>
+          <button type="button" class="btn btn-light" style="padding:4px 8px;font-size:11px;" onclick="loadSchema()">새로고침</button>
+        </div>
+        <div id="schema-list" class="schema-list">
+          <div class="empty-msg">불러오는 중...</div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>자주 쓰는 SQL 프리셋</h2>
+          <span id="preset-count" style="font-size:11px;color:#64748b;font-weight:700;">0개</span>
+        </div>
+        <div id="preset-list" class="preset-list">
+          <div class="empty-msg">불러오는 중...</div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- 우측 메인 에디터 + 결과 -->
+    <section class="main-col">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>SQL 쿼리 편집기</h2>
+          <span class="hint">단축키: <strong>Ctrl + Enter</strong> (Mac: Cmd + Enter)로 즉시 실행</span>
+        </div>
+        <div class="editor-wrap">
+          <textarea id="sql-input" spellcheck="false">SELECT * FROM v_subject_summary;</textarea>
+          <div class="editor-bar">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-green" onclick="runSql()">▶ SQL 실행</button>
+              <button type="button" class="btn btn-light" onclick="openSaveModal()">★ 즐겨찾기 저장</button>
+              <button type="button" class="btn btn-light" onclick="exportCsv()">⬇ 결과 CSV 저장</button>
+              <button type="button" class="btn btn-light" onclick="document.getElementById('sql-input').value='';">지우기</button>
+            </div>
+            <span class="hint">※ UPDATE/INSERT/DELETE로 수정한 내용은 CBT 화면 새로고침 시 즉시 반영됩니다.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div id="status-bar" class="status-bar status-idle">
+          <span id="status-text">SQL을 입력하고 [▶ SQL 실행] 버튼을 눌러 보세요.</span>
+          <span id="status-meta" style="font-size:12px;"></span>
+        </div>
+        <div id="result-wrap" class="table-wrap">
+          <div class="empty-msg">실행 결과가 여기에 표로 표시됩니다.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 즐겨찾기 저장 모달 -->
+  <div id="save-modal" class="modal-bg">
+    <div class="modal">
+      <h3>현재 SQL을 즐겨찾기에 저장</h3>
+      <div class="field">
+        <label>제목</label>
+        <input id="preset-title-in" type="text" placeholder="예: 내가 틀린 행정법 문항 조회" />
+      </div>
+      <div class="field">
+        <label>분류</label>
+        <select id="preset-cat-in">
+          <option value="조회">조회</option>
+          <option value="검색">검색</option>
+          <option value="집계">집계</option>
+          <option value="오답분석">오답분석</option>
+          <option value="수정">수정</option>
+          <option value="복구">복구</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>설명 (선택)</label>
+        <input id="preset-desc-in" type="text" placeholder="이 쿼리가 무엇을 하는지 간단히 메모하세요" />
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-light" onclick="closeSaveModal()">취소</button>
+        <button type="button" class="btn btn-primary" onclick="savePreset()">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let lastResult = { columns: [], rows: [] };
+
+    async function loadHealth() {
+      try {
+        const res = await fetch('/api/health');
+        const data = await res.json();
+        const pill = document.getElementById('db-health-pill');
+        if (data.ok) {
+          pill.textContent = `${data.db_name} · 활성 ${data.active_questions}/${data.total_questions}문항 · 풀이로그 ${data.study_logs}건`;
+        }
+      } catch (e) {
+        document.getElementById('db-health-pill').textContent = '서버 연결 오류';
+      }
+    }
+
+    async function loadSchema() {
+      const box = document.getElementById('schema-list');
+      try {
+        const res = await fetch('/api/schema');
+        const data = await res.json();
+        box.innerHTML = '';
+        data.objects.forEach(obj => {
+          const el = document.createElement('div');
+          el.className = 'schema-item';
+          const colNames = obj.columns.map(c => c.pk ? `${c.name}(PK)` : c.name).join(', ');
+          el.innerHTML = `
+            <div class="schema-title">
+              <span>${obj.name}</span>
+              <span class="schema-tag ${obj.type === 'view' ? 'view' : ''}">${obj.type.toUpperCase()} · ${obj.row_count}행</span>
+            </div>
+            <div class="schema-cols">${colNames}</div>
+          `;
+          el.addEventListener('click', () => {
+            document.getElementById('sql-input').value = `SELECT * FROM ${obj.name} LIMIT 20;`;
+            runSql();
+          });
+          box.appendChild(el);
+        });
+      } catch (e) {
+        box.innerHTML = '<div class="empty-msg">스키마를 불러오지 못했습니다.</div>';
+      }
+    }
+
+    async function loadPresets() {
+      const box = document.getElementById('preset-list');
+      try {
+        const res = await fetch('/api/presets');
+        const data = await res.json();
+        document.getElementById('preset-count').textContent = `${data.presets.length}개`;
+        box.innerHTML = '';
+        data.presets.forEach(p => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'preset-item';
+          btn.innerHTML = `
+            <div class="preset-top">
+              <span class="preset-title">${escapeHtml(p.title)}</span>
+              <span class="cat-badge ${escapeHtml(p.category)}">${escapeHtml(p.category)}</span>
+            </div>
+            <div class="preset-desc">${escapeHtml(p.description)}</div>
+          `;
+          btn.addEventListener('click', () => {
+            document.getElementById('sql-input').value = p.sql_text;
+            const trimmed = p.sql_text.trim().toUpperCase();
+            if (trimmed.startsWith('SELECT') || trimmed.startsWith('PRAGMA') || trimmed.startsWith('WITH')) {
+              runSql();
+            } else {
+              setStatus('idle', '수정/복구 SQL을 편집기에 불러왔습니다. 조건(WHERE)을 확인한 뒤 [▶ SQL 실행]을 누르세요.', '');
+            }
+          });
+          box.appendChild(btn);
+        });
+      } catch (e) {
+        box.innerHTML = '<div class="empty-msg">프리셋을 불러오지 못했습니다.</div>';
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function setStatus(kind, text, meta) {
+      const bar = document.getElementById('status-bar');
+      bar.className = `status-bar status-${kind}`;
+      document.getElementById('status-text').textContent = text;
+      document.getElementById('status-meta').textContent = meta || '';
+    }
+
+    async function runSql() {
+      const sql = document.getElementById('sql-input').value.trim();
+      if (!sql) {
+        setStatus('err', '실행할 SQL 문장을 입력해 주세요.', '');
+        return;
+      }
+      setStatus('idle', 'SQL 실행 중...', '');
+      try {
+        const res = await fetch('/api/sql', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sql })
+        });
+        const data = await res.json();
+        const wrap = document.getElementById('result-wrap');
+
+        if (!data.ok) {
+          lastResult = { columns: [], rows: [] };
+          setStatus('err', `SQL 오류: ${data.error}`, `${data.elapsed_ms ?? 0} ms`);
+          wrap.innerHTML = `<div class="empty-msg" style="color:#be123c;">문법이나 테이블/컬럼 이름을 확인해 주세요.<br/><code>${escapeHtml(data.error)}</code></div>`;
+          return;
+        }
+
+        if (data.mode === 'query') {
+          lastResult = { columns: data.columns, rows: data.rows };
+          setStatus('ok', `조회 성공: 총 ${data.rows.length}건 반환`, `실행 시간 ${data.elapsed_ms} ms`);
+          if (data.rows.length === 0) {
+            wrap.innerHTML = '<div class="empty-msg">조건에 맞는 데이터가 없습니다 (0건).</div>';
+            return;
+          }
+          let html = '<table><thead><tr><th class="row-num">#</th>';
+          data.columns.forEach(c => { html += `<th>${escapeHtml(c)}</th>`; });
+          html += '</tr></thead><tbody>';
+          data.rows.forEach((row, idx) => {
+            html += `<tr><td class="row-num">${idx + 1}</td>`;
+            row.forEach(cell => {
+              const val = cell === null ? '<span style="color:#94a3b8;font-style:italic;">NULL</span>' : escapeHtml(cell);
+              html += `<td>${val}</td>`;
+            });
+            html += '</tr>';
+          });
+          html += '</tbody></table>';
+          wrap.innerHTML = html;
+        } else {
+          lastResult = { columns: [], rows: [] };
+          setStatus('ok', `변경 완료: ${data.rowcount}행이 반영되었습니다. (CBT 화면 새로고침 시 즉시 적용)`, `실행 시간 ${data.elapsed_ms} ms`);
+          wrap.innerHTML = `<div class="empty-msg" style="color:#047857;">데이터베이스에 정상 저장되었습니다. (영향받은 행: <strong>${data.rowcount}행</strong>)</div>`;
+          loadHealth();
+          loadSchema();
+        }
+      } catch (e) {
+        setStatus('err', `통신 오류: ${e.message}`, '');
+      }
+    }
+
+    function exportCsv() {
+      if (!lastResult.columns.length) {
+        alert('먼저 SELECT 쿼리를 실행해 결과를 조회해 주세요.');
+        return;
+      }
+      const esc = v => {
+        const s = v === null || v === undefined ? '' : String(v);
+        return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      };
+      const lines = [
+        lastResult.columns.map(esc).join(','),
+        ...lastResult.rows.map(r => r.map(esc).join(','))
+      ];
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `cbt_sql_result_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function openSaveModal() {
+      document.getElementById('save-modal').classList.add('open');
+      document.getElementById('preset-title-in').focus();
+    }
+    function closeSaveModal() {
+      document.getElementById('save-modal').classList.remove('open');
+    }
+    async function savePreset() {
+      const title = document.getElementById('preset-title-in').value.trim();
+      const category = document.getElementById('preset-cat-in').value;
+      const description = document.getElementById('preset-desc-in').value.trim();
+      const sql_text = document.getElementById('sql-input').value.trim();
+      if (!title || !sql_text) {
+        alert('제목과 SQL 내용을 입력해 주세요.');
+        return;
+      }
+      const res = await fetch('/api/presets', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, category, description, sql_text })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        closeSaveModal();
+        document.getElementById('preset-title-in').value = '';
+        document.getElementById('preset-desc-in').value = '';
+        loadPresets();
+        setStatus('ok', `즐겨찾기 [${title}]가 저장되었습니다.`, '');
+      } else {
+        alert('저장 실패: ' + data.error);
+      }
+    }
+
+    document.getElementById('sql-input').addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        runSql();
+      }
+    });
+
+    // 초기 로드
+    loadHealth();
+    loadSchema();
+    loadPresets();
+    runSql();
+  </script>
+</body>
+</html>
